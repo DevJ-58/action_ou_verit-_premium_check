@@ -30,7 +30,12 @@ export function useBotDriver(state: RoomStoreState, chat?: ChatStore) {
   const host = role === 'host'
 
   useEffect(() => {
-    if (!room || !host) return
+    if (!room || !host) {
+      // Not this phone's job any more: pending moves wait for the next host (maybe us again).
+      for (const timer of timers.current.values()) clearTimeout(timer)
+      timers.current.clear()
+      return
+    }
     const perform = (botId: string, move: BotMove) => {
       const s = latest.current
       if (move.intent) s.actAs(botId, move.intent)
@@ -48,6 +53,7 @@ export function useBotDriver(state: RoomStoreState, chat?: ChatStore) {
         if (done.current.has(key) || timers.current.has(key)) continue
         const timer = setTimeout(() => {
           timers.current.delete(key)
+          if (latest.current.role !== 'host') return
           done.current.add(key)
           perform(bot.id, move)
         }, move.delayMs)

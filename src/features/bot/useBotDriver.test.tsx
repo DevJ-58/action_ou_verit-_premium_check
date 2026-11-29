@@ -45,7 +45,7 @@ test('on the host’s phone, Axis greets the room and spins the bottle when nobo
   await act(() => vi.advanceTimersByTimeAsync(2000))
   expect(store.getState().room!.botChat).toHaveLength(1)
   expect(chat.getState().messages.at(-1)).toMatchObject({ from: AXIS_ID })
-  act(() => store.getState().start({ categories: ['fun'] }))
+  await act(() => store.getState().start({ categories: ['fun'] }))
   await act(() => vi.advanceTimersByTimeAsync(9000))
   expect(store.getState().room!.game!.phase).toBe('spinning')
 })
@@ -66,4 +66,23 @@ test('Axis answers when someone greets him or says his name', async () => {
   expect(greetings).toContain(replyFor('Salut Axis !', 'Awa', 'm4', 'fr'))
   expect(replyFor('axis tu triches', 'Awa', 'm2', 'fr')).toMatch(/Awa/)
   expect(replyFor('on mange quoi ce soir', 'Awa', 'm3', 'fr')).toBeNull()
+})
+
+test('a move due while this phone is not host is not lost: it happens once it is host again', async () => {
+  const { store, chat } = await soloWithAxis()
+  const base = store.getState()
+  const say = vi.fn()
+  const as = (role: 'host' | 'guest') => ({ ...base, role, say, actAs: vi.fn() })
+  const { rerender } = renderHook(
+    (props: { role: 'host' | 'guest' }) => useBotDriver(as(props.role), chat),
+    {
+      initialProps: { role: 'host' as 'host' | 'guest' },
+    },
+  )
+  rerender({ role: 'guest' })
+  await act(() => vi.advanceTimersByTimeAsync(3000))
+  expect(say).not.toHaveBeenCalled()
+  rerender({ role: 'host' })
+  await act(() => vi.advanceTimersByTimeAsync(3000))
+  expect(say).toHaveBeenCalledOnce()
 })

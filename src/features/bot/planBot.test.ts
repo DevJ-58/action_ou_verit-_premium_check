@@ -146,3 +146,25 @@ test('at the end, Axis says one last word', () => {
   const [move] = planBot(room, AXIS_ID, 'en')
   expect(move).toMatchObject({ key: `end:${room.game.id}`, say: { text: expect.any(String) } })
 })
+
+test('two turns never share a key, even when a turn ends without a history entry', () => {
+  const room = started()
+  const later = { ...room, game: { ...room.game!, playedThisRound: [AXIS_ID] } }
+  expect(planBot(later, AXIS_ID, 'fr')[0]!.key).not.toBe(planBot(room, AXIS_ID, 'fr')[0]!.key)
+})
+
+test('Axis waits for an answer before judging a truth, but not forever for a dare', () => {
+  let room = turnOf('h')
+  room = act(room, 'h', { type: 'CHOOSE_KIND', kind: 'truth' })
+  room = act(room, AXIS_ID, actionOf(planBot(room, AXIS_ID, 'fr'))!)
+  room = act(room, 'h', { type: 'CLOSE_PROPOSALS' })
+  if (room.game!.phase === 'picking') room = act(room, 'h', { type: 'PICK_PROPOSAL', index: 0 })
+  expect(actionOf(planBot(room, AXIS_ID, 'fr'))).toBeUndefined()
+
+  let dare = turnOf('h')
+  dare = act(dare, 'h', { type: 'CHOOSE_KIND', kind: 'dare' })
+  dare = act(dare, AXIS_ID, actionOf(planBot(dare, AXIS_ID, 'fr'))!)
+  dare = act(dare, 'h', { type: 'CLOSE_PROPOSALS' })
+  if (dare.game!.phase === 'picking') dare = act(dare, 'h', { type: 'PICK_PROPOSAL', index: 0 })
+  expect(actionOf(planBot(dare, AXIS_ID, 'fr'))?.type).toBe('VOTE')
+})

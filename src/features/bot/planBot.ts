@@ -35,7 +35,8 @@ export function planBot(room: RoomState, botId: string, language: Language): Bot
       { key: `hello:${room.code}`, delayMs: 1500, say: line('hello', room.code, {}, 'happy') },
     ]
   }
-  const turnKey = `${game.id}:${game.history.length}`
+  // A turn can end without a history entry (no dare available): count played turns too.
+  const turnKey = `${game.id}:${game.round}:${game.playedThisRound.length}:${game.history.length}`
   const rng = (salt: string) => seeded(`${turnKey}:${salt}`)
   const nameOf = (id: string) => room.members.find((m) => m.id === id)?.pseudo ?? ''
   const action = (a: Extract<IntentBody, { type: 'action' }>['action']) =>
@@ -120,7 +121,11 @@ export function planBot(room: RoomState, botId: string, language: Language): Bot
             say: line('done', turnKey, {}, 'happy'),
           })
         }
-      } else if (turn.votes?.[botId] === undefined) {
+      } else if (
+        turn.votes?.[botId] === undefined &&
+        // A truth is judged on its answer; a dare may be done without writing anything.
+        (turn.answer || (turn.kind ?? turn.dare?.kind) !== 'truth')
+      ) {
         const ok = rng('vote')() < CONVINCED_SHARE
         moves.push({
           key: `vote:${turnKey}:${turn.answer ? 'answered' : 'waiting'}`,
