@@ -186,6 +186,8 @@ test('the answerer gets the verdicts in a panel above the dock, with « C’est 
   const s = show(stateFor(g0.turn!.answererId, g))
   const panel = screen.getByRole('region', { name: /verdict reçu/i })
   expect(panel).toHaveTextContent(/1 validé/i)
+  const name = g0.players.find((p) => p.id === voter)!.name
+  expect(within(panel).getByText(name).closest('li')).toHaveTextContent(/validé/i)
   await userEvent.click(within(panel).getByRole('button', { name: /c’est fait/i }))
   expect(s.act).toHaveBeenCalledWith({ type: 'COMPLETE' })
   expect(screen.getAllByRole('button', { name: /c’est fait/i })).toHaveLength(1)

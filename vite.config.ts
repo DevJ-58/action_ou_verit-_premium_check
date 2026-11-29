@@ -38,7 +38,7 @@ export default defineConfig({
       // The app announces new versions and lets the player apply them (see UpdateBanner).
       registerType: 'prompt',
       injectRegister: false,
-      includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
+      includeAssets: ['icons/favicon-64.png', 'icons/apple-touch-icon.png', 'brand/*.webp'],
       manifest: {
         id: BASE_PATH,
         name: 'Action ou Vérité',

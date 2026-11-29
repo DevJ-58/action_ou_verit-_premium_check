@@ -1,9 +1,10 @@
 import { useId } from 'react'
 import { createPortal } from 'react-dom'
 import { motion } from 'motion/react'
-import { Button } from '@/design-system'
+import { Button, Emoji } from '@/design-system'
 import { format } from '@/i18n/format'
 import { useT } from '@/i18n/useT'
+import type { Member } from '../types'
 import { useDockSlot } from './dockSlot'
 
 /**
@@ -12,10 +13,12 @@ import { useDockSlot } from './dockSlot'
  */
 export function VerdictsReceived({
   votes,
+  members,
   doneLabel,
   onDone,
 }: {
   votes: Record<string, boolean>
+  members: readonly Member[]
   doneLabel: string
   onDone(): void
 }) {
@@ -42,6 +45,18 @@ export function VerdictsReceived({
         <p className="text-center text-sm font-semibold text-muted">
           {format(t.roomGame.tally, { ok, no: values.length - ok })}
         </p>
+        <ul className="flex flex-wrap justify-center gap-1.5">
+          {Object.entries(votes).map(([id, yes]) => (
+            <li
+              key={id}
+              className="flex items-center gap-1 rounded-full bg-seat px-2.5 py-1 text-sm font-bold"
+            >
+              <Emoji name={yes ? 'clap' : 'thinking'} size={18} />
+              <span>{members.find((m) => m.id === id)?.pseudo ?? '?'}</span>
+              <span className="sr-only">{yes ? t.roomGame.voteOk : t.roomGame.voteNo}</span>
+            </li>
+          ))}
+        </ul>
         <Button data-tour="done" size="lg" onClick={onDone}>
           {doneLabel}
         </Button>

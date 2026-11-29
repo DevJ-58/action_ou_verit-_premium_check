@@ -1,6 +1,21 @@
 {
   "entries": [
     {
+      "version": "2026-11-29.2",
+      "fr": [
+        "Nouveau logo : la table du jeu, avec ses joueurs et la bouteille",
+        "Au démarrage, la table s’affiche et la bouteille tourne pendant le chargement",
+        "La réponse et les verdicts s’affichent en grand, au-dessus de la carte",
+        "Celui qui joue reçoit les verdicts dans un panneau en bas, avec « C’est fait » juste là"
+      ],
+      "en": [
+        "New logo: the game’s table, its players and the bottle",
+        "At start, the table shows and the bottle spins while the app loads",
+        "The answer and the verdicts show big, above the card",
+        "The player gets the verdicts in a panel at the bottom, with “Done” right there"
+      ]
+    },
+    {
       "version": "2026-11-29.1",
       "fr": [
         "Parties mieux synchronisées : un téléphone qui perd le réseau un instant ne part plus dans sa propre partie",

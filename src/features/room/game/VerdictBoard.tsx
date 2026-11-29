@@ -14,7 +14,11 @@ export function VerdictBoard({
 }) {
   const t = useT()
   return (
-    <ul data-tour="vote" aria-label={t.roomGame.verdicts} className="flex w-full max-w-sm flex-col gap-2">
+    <ul
+      data-tour="vote"
+      aria-label={t.roomGame.verdicts}
+      className="flex w-full max-w-sm flex-col gap-2"
+    >
       <AnimatePresence initial={false}>
         {Object.entries(votes).map(([id, ok]) => {
           const m = members.find((x) => x.id === id)

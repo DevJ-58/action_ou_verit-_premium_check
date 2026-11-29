@@ -1,4 +1,6 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test.js'
+
+test.use({ guidesSeen: false })
 
 test.use({ viewport: { width: 320, height: 568 } })
 

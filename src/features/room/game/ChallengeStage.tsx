@@ -143,6 +143,7 @@ export function ChallengeStage({ state, game, turn, nameOf, extra }: ChallengeSt
             ) : (
               <VerdictsReceived
                 votes={turn.votes ?? {}}
+                members={state.room?.members ?? []}
                 doneLabel={format(t.game.done, { points: `+${pointsFor(kind, 'done')}` })}
                 onDone={() => state.act({ type: 'COMPLETE' })}
               />
