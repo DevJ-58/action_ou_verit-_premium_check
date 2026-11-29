@@ -13,6 +13,7 @@ import { LiveBroadcastView } from '@/features/live/LiveBroadcastView'
 import { LiveViewerView } from '@/features/live/LiveViewerView'
 import { PremiumMark } from '@/features/premium/PremiumMark'
 import { AnswerForm } from './AnswerForm'
+import { VerdictPanel } from './VerdictPanel'
 import { VoteBar } from './VoteBar'
 
 export interface ChallengeStageProps {
@@ -77,15 +78,27 @@ export function ChallengeStage({ state, game, turn, nameOf, extra }: ChallengeSt
       </div>
       <div className="flex w-full flex-col items-center gap-5 min-[900px]:pt-12">
         {turn.answer ? <AnswerBubble answer={turn.answer} name={answerer} /> : null}
-        {!isAnswerer || turn.votes ? (
-          <VoteBar
-            votes={turn.votes ?? {}}
-            mine={isAnswerer ? undefined : (turn.votes?.[selfId] ?? null)}
-            onVote={
-              isAnswerer ? undefined : (ok) => state.act({ type: 'VOTE', playerId: selfId, ok })
-            }
+        {isAnswerer ? (
+          turn.votes ? (
+            <VoteBar votes={turn.votes} />
+          ) : null
+        ) : !turn.answer ? (
+          // Nothing to judge yet: the verdict comes once the player has answered.
+          <p className="max-w-sm rounded-2xl bg-seat px-4 py-3 text-center text-sm font-semibold text-muted">
+            {format(t.roomGame.awaitingAnswer, { name: answerer })}
+          </p>
+        ) : turn.votes?.[selfId] === undefined ? (
+          <VerdictPanel
+            name={answerer}
+            onVote={(ok) => state.act({ type: 'VOTE', playerId: selfId, ok })}
           />
-        ) : null}
+        ) : (
+          <VoteBar
+            votes={turn.votes}
+            mine={turn.votes[selfId]}
+            onVote={(ok) => state.act({ type: 'VOTE', playerId: selfId, ok })}
+          />
+        )}
         {isAnswerer && !live && liveSeconds > 0 ? (
           <div className="flex w-full max-w-sm flex-col gap-1.5">
             <Button

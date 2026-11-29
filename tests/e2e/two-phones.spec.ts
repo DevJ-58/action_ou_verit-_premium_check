@@ -69,7 +69,7 @@ test('two phones play a room turn: everyone proposes, the answerer turns a card'
   await expect(answerer.getByRole('img', { name: /feu/ })).toBeVisible()
 
   // The answerer tells how it went; the other phone sees it and votes.
-  await expect(proposer.getByText(/relève le défi…/)).toBeVisible()
+  await expect(proposer.getByText(/relève le défi…$/)).toBeVisible()
   await answerer.getByLabel(/Raconte comment/).fill('Fait, sur une jambe !')
   await answerer.getByRole('button', { name: /Envoyer ma réponse/ }).click()
   await expect(proposer.getByText(/a répondu/)).toBeVisible()

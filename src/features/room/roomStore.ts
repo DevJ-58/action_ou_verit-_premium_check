@@ -128,9 +128,20 @@ export function createRoomStore(deps: {
         if (successor?.id !== self.id) return
         // Jump the version so no late state from the old host can win.
         const taken = { ...r, hostId: self.id, version: r.version + 10 }
-        hostSince = Date.now()
-        set({ room: taken, role: 'host' })
-        void transport.claimHost(taken)
+        // Only the server knows whether the host is really gone (it refuses while the host is
+        // still saving): taking over alone would start a second game on this phone.
+        void transport
+          .claimHost(taken)
+          .then((ok) => {
+            const now = get().room
+            if (!ok || !now || now.version > r.version) {
+              watchHost()
+              return
+            }
+            hostSince = Date.now()
+            set({ room: taken, role: 'host' })
+          })
+          .catch(() => watchHost())
       }, timing.hostAbsentMs)
     }
 

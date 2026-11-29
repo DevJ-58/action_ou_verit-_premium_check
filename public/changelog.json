@@ -1,6 +1,23 @@
 {
   "entries": [
     {
+      "version": "2026-11-29.1",
+      "fr": [
+        "Parties mieux synchronisées : un téléphone qui perd le réseau un instant ne part plus dans sa propre partie",
+        "Le verdict arrive après la réponse, dans un grand panneau bien visible au-dessus de la barre du bas",
+        "Micro : tout le monde entend ceux qui parlent, même sans activer son propre micro",
+        "Les réactions restent ouvertes pour réagir plusieurs fois ; « Réagir » les range",
+        "Accueil : la bouteille est bien au centre de la table sur iPhone"
+      ],
+      "en": [
+        "Better synced games: a phone that briefly loses the network no longer starts its own game",
+        "The verdict comes after the answer, in a big panel just above the bottom bar",
+        "Mic: everyone hears those who talk, even without turning their own mic on",
+        "Reactions stay open to react several times; “React” puts them away",
+        "Home: the bottle sits right in the middle of the table on iPhone"
+      ]
+    },
+    {
       "version": "2026-11-25.2",
       "fr": [
         "Nouveau : joue avec Axis, l’IA du jeu ! Il joue, écrit des défis, vote et parle dans le chat",

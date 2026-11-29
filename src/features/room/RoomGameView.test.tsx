@@ -242,3 +242,16 @@ test('the game guide closes when the turn moves on, so it never hides the next o
   await waitFor(() => expect(tourStore.getState().active).toBeNull())
   expect(settingsStore.getState().toursSeen).toContain('game')
 })
+
+test('the emojis stay open to react several times, and “Réagir” puts them away', async () => {
+  const s = show(stateFor('a', proposing()))
+  const react = screen.getByRole('button', { name: /^réagir$/i })
+  await userEvent.click(react)
+  const bar = screen.getByRole('toolbar', { name: /réactions/i })
+  await userEvent.click(within(bar).getAllByRole('button')[0]!)
+  await userEvent.click(within(bar).getAllByRole('button')[1]!)
+  expect(s.react).toHaveBeenCalledTimes(2)
+  expect(screen.getByRole('toolbar', { name: /réactions/i })).toBeInTheDocument()
+  await userEvent.click(react)
+  expect(screen.queryByRole('toolbar', { name: /réactions/i })).not.toBeInTheDocument()
+})

@@ -13,6 +13,10 @@ export class FakePeer {
   constructor() {
     FakePeer.all.push(this)
   }
+  transceivers: { kind: string; direction: string }[] = []
+  addTransceiver(kind: string, init: { direction: string }) {
+    this.transceivers.push({ kind, direction: init.direction })
+  }
   addTrack(track: MediaStreamTrack) {
     this.tracks.push(track)
     return { replaceTrack: async (t: MediaStreamTrack) => void (this.tracks = [t]) }

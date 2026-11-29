@@ -74,6 +74,7 @@ test('only the designated player answers, with text of 1 to 500 characters or a 
 
 test('answering outside the challenge phase is refused', () => {
   const g = inChallenge()
+  g.run({ type: 'ANSWER', playerId: g.answerer, text: 'ok' })
   g.run({ type: 'VOTE', playerId: g.others[0]!, ok: true })
   g.run({ type: 'COMPLETE' })
   expectRule(() => g.run({ type: 'ANSWER', playerId: g.answerer, text: 'x' }), 'invalidPhase')
@@ -81,6 +82,7 @@ test('answering outside the challenge phase is refused', () => {
 
 test('other players vote once each (they can change their mind); the answerer cannot vote', () => {
   const g = inChallenge()
+  g.run({ type: 'ANSWER', playerId: g.answerer, text: 'Oui.' })
   g.run({ type: 'VOTE', playerId: g.others[0]!, ok: true })
   g.run({ type: 'VOTE', playerId: g.others[1]!, ok: false })
   g.run({ type: 'VOTE', playerId: g.others[1]!, ok: true })
@@ -102,13 +104,16 @@ test('the answer and the votes go into the history when the turn ends', () => {
 test('in rooms, the designated player can say it is done only once someone gave a verdict', () => {
   const g = inChallenge()
   expectRule(() => g.run({ type: 'COMPLETE' }), 'awaitingVerdict')
+  g.run({ type: 'ANSWER', playerId: g.answerer, text: 'Fait.' })
   g.run({ type: 'VOTE', playerId: g.others[0]!, ok: false })
   g.run({ type: 'COMPLETE' })
   expect(g.state.history.at(-1)).toMatchObject({ outcome: 'done' })
 })
 
-test('others can give their verdict as soon as the card is turned (an action has no written answer)', () => {
+test('others give their verdict only once the designated player has answered', () => {
   const g = inChallenge()
+  expectRule(() => g.run({ type: 'VOTE', playerId: g.others[0]!, ok: true }), 'awaitingAnswer')
+  g.run({ type: 'ANSWER', playerId: g.answerer, text: 'Voilà.' })
   g.run({ type: 'VOTE', playerId: g.others[0]!, ok: true })
   expect(g.state.turn!.votes).toEqual({ [g.others[0]!]: true })
 })

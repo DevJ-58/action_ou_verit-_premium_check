@@ -47,7 +47,15 @@ test('in the challenge, the others are asked for their verdict, and the player i
   const g = inChallenge('dare')
   const me = g.turn!.answererId
   const other = notAnswerer(g)
+  // Before the answer, the others wait for it; after, they are asked for their verdict.
+  const name = g.players.find((p) => p.id === me)!.name
   expect(guide(g, other)).toMatchObject({
+    step: 4,
+    mine: false,
+    text: `${name} relève le défi… attends sa réponse`,
+  })
+  const answered = { ...g, turn: { ...g.turn!, answer: { text: 'Fait' } } }
+  expect(guide(answered, other)).toMatchObject({
     step: 4,
     mine: true,
     text: 'À toi : donne ton verdict (Validé ou Pas convaincu)',

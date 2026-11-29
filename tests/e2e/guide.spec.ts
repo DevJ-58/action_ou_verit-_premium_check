@@ -88,6 +88,9 @@ test('in a game, the guide stays on screen and never stops a player from voting'
   await voter.getByLabel(/Ton défi pour/).fill('Imite un flamant rose pendant dix secondes')
   await voter.getByRole('button', { name: /^Proposer$/ }).click()
   await answerer.getByRole('button', { name: 'Carte 1' }).click()
+  // The verdict comes after the answer.
+  await answerer.getByLabel(/Raconte comment/).fill('Fait, sur une jambe !')
+  await answerer.getByRole('button', { name: /Envoyer ma réponse/ }).click()
 
   // The voter's guide opens on the turned card; every step fits a small phone.
   const bubble = voter.getByRole('dialog')

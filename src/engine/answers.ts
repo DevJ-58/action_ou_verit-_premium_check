@@ -33,5 +33,7 @@ export function vote(state: GameState, turn: Turn, playerId: string, ok: boolean
   if (playerId === turn.answererId || !state.players.some((p) => p.id === playerId)) {
     throw new GameRuleError('notYourTurn')
   }
+  // A verdict is on what the player said or showed: nothing to judge before they answer.
+  if (!turn.answer) throw new GameRuleError('awaitingAnswer')
   return { ...state, turn: { ...turn, votes: { ...turn.votes, [playerId]: ok } } }
 }

@@ -9,6 +9,7 @@ export type GameRuleCode =
   | 'notYourTurn'
   | 'answerInvalid'
   | 'awaitingVerdict'
+  | 'awaitingAnswer'
 
 /** Thrown when an action breaks a rule of the game. */
 export class GameRuleError extends Error {

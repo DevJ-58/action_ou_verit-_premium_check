@@ -118,14 +118,13 @@ test('when Awa answers, Axis proposes an allowed dare of the chosen kind, then g
   expect(planBot(room, AXIS_ID, 'fr').some((m) => m.intent)).toBe(false)
   room = act(room, 'h', { type: 'CLOSE_PROPOSALS' })
   if (room.game!.phase === 'picking') room = act(room, 'h', { type: 'PICK_PROPOSAL', index: 0 })
-  const slow = planBot(room, AXIS_ID, 'fr').find((m) => m.intent)!
+  expect(planBot(room, AXIS_ID, 'fr').some((m) => m.intent)).toBe(false)
   room = act(room, 'h', { type: 'ANSWER', playerId: 'h', text: 'Fait !' })
   const quick = planBot(room, AXIS_ID, 'fr').find((m) => m.intent)!
   expect(quick.intent).toMatchObject({
     type: 'action',
     action: { type: 'VOTE', playerId: AXIS_ID },
   })
-  expect(quick.delayMs).toBeLessThan(slow.delayMs)
 })
 
 test('his choices depend on the turn only: planning again gives the same move', () => {
@@ -153,7 +152,7 @@ test('two turns never share a key, even when a turn ends without a history entry
   expect(planBot(later, AXIS_ID, 'fr')[0]!.key).not.toBe(planBot(room, AXIS_ID, 'fr')[0]!.key)
 })
 
-test('Axis waits for an answer before judging a truth, but not forever for a dare', () => {
+test('Axis gives no verdict before the answer, for a truth as for a dare', () => {
   let room = turnOf('h')
   room = act(room, 'h', { type: 'CHOOSE_KIND', kind: 'truth' })
   room = act(room, AXIS_ID, actionOf(planBot(room, AXIS_ID, 'fr'))!)
@@ -166,5 +165,7 @@ test('Axis waits for an answer before judging a truth, but not forever for a dar
   dare = act(dare, AXIS_ID, actionOf(planBot(dare, AXIS_ID, 'fr'))!)
   dare = act(dare, 'h', { type: 'CLOSE_PROPOSALS' })
   if (dare.game!.phase === 'picking') dare = act(dare, 'h', { type: 'PICK_PROPOSAL', index: 0 })
+  expect(actionOf(planBot(dare, AXIS_ID, 'fr'))).toBeUndefined()
+  dare = act(dare, 'h', { type: 'ANSWER', playerId: 'h', text: 'Fait !' })
   expect(actionOf(planBot(dare, AXIS_ID, 'fr'))?.type).toBe('VOTE')
 })

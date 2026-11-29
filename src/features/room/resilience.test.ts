@@ -97,3 +97,31 @@ test('every phone knows who is online', async () => {
   await wait(250)
   expect([...phones[0]!.getState().online]).toEqual(['a'])
 })
+
+test('a phone that only lost sight of the host does not start its own game when the server says the host is still here', async () => {
+  const bus = createInMemoryBus()
+  const host = phone(bus, 'a')
+  const code = await host.getState().createRoom()
+  const local = createLocalTransport(bus, { heartbeatMs: FAST.heartbeatMs })
+  // b's presence view blinks (the host seems gone), but the server refuses the takeover.
+  const blinking = {
+    ...local,
+    claimHost: async () => false,
+    onPresence: (c: string, listener: (online: ReadonlySet<string>) => void) =>
+      local.onPresence(c, (online) => listener(new Set([...online].filter((id) => id !== 'a')))),
+  }
+  const b = createRoomStore({
+    transport: blinking,
+    self: member('b'),
+    rng: createSeededRng(2),
+    timing: FAST,
+  })
+  expect(await b.getState().joinRoom(code)).toBeNull()
+  await wait(400)
+  expect(b.getState().role).toBe('guest')
+  expect(b.getState().room!.hostId).toBe('a')
+  await host.getState().start({ categories: ['fun'] })
+  await flush()
+  expect(b.getState().room!.status).toBe('playing')
+  expect(b.getState().room!.game!.id).toBe(host.getState().room!.game!.id)
+})

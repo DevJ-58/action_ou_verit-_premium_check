@@ -57,6 +57,8 @@ export function turnGuide(
           ? { step: 4, mine: true, text: g.doneMine }
           : { step: 4, mine: true, text: g.doMine }
       }
+      if (!turn.answer)
+        return { step: 4, mine: false, text: format(g.waitAnswer, { name: answerer }) }
       return selfId in votes
         ? { step: 4, mine: false, text: format(g.voted, { name: answerer }) }
         : { step: 4, mine: true, text: g.voteMine }

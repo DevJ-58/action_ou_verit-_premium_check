@@ -49,8 +49,18 @@ test('the player filming or the host stops it; the end of the turn stops it too'
   expect(applyIntent(on, live(answerer, false), rng)!.live).toBeNull()
   expect(applyIntent(on, live('a', false), rng)!.live).toBeNull()
   const voter = r.game!.players.find((p) => p.id !== answerer)!.id
-  const voted = applyIntent(
+  const answered = applyIntent(
     on,
+    {
+      id: 'a1',
+      from: answerer,
+      type: 'action',
+      action: { type: 'ANSWER', playerId: answerer, text: 'Fait.' },
+    },
+    rng,
+  )!
+  const voted = applyIntent(
+    answered,
     { id: 'v', from: voter, type: 'action', action: { type: 'VOTE', playerId: voter, ok: true } },
     rng,
   )!

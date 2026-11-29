@@ -19,7 +19,6 @@ export interface BotMove {
 }
 
 const SPIN_WAIT_MS = 8000
-const VOTE_WAIT_MS = 8000
 const TRUTH_SHARE = 0.55
 const SKIP_SHARE = 0.1
 const CONVINCED_SHARE = 0.88
@@ -121,15 +120,12 @@ export function planBot(room: RoomState, botId: string, language: Language): Bot
             say: line('done', turnKey, {}, 'happy'),
           })
         }
-      } else if (
-        turn.votes?.[botId] === undefined &&
-        // A truth is judged on its answer; a dare may be done without writing anything.
-        (turn.answer || (turn.kind ?? turn.dare?.kind) !== 'truth')
-      ) {
+      } else if (turn.votes?.[botId] === undefined && turn.answer) {
+        // A verdict is on the answer: nothing to judge before it.
         const ok = rng('vote')() < CONVINCED_SHARE
         moves.push({
-          key: `vote:${turnKey}:${turn.answer ? 'answered' : 'waiting'}`,
-          delayMs: turn.answer ? 3000 : VOTE_WAIT_MS,
+          key: `vote:${turnKey}`,
+          delayMs: 3000,
           intent: action({ type: 'VOTE', playerId: botId, ok }),
           say: line(ok ? 'voteYes' : 'voteNo', turnKey, {}, ok ? 'happy' : 'doubt'),
         })

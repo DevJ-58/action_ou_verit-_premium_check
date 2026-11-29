@@ -35,6 +35,7 @@ test('a player who leaves between turns is removed everywhere', () => {
   g.run({ type: 'CHOOSE_KIND', kind: 'dare' })
   g.run({ type: 'CLOSE_PROPOSALS' })
   const voter = g.state.players.find((p) => p.id !== g.state.turn!.answererId)!.id
+  g.run({ type: 'ANSWER', playerId: g.state.turn!.answererId, text: 'Fait.' })
   g.run({ type: 'VOTE', playerId: voter, ok: true })
   g.run({ type: 'COMPLETE' })
   const played = g.state.playedThisRound[0]!

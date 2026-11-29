@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { GameState } from '@/engine'
 import { inChallenge, notAnswerer, show, stateFor } from '../roomTestKit'
@@ -124,10 +124,33 @@ test('“done” waits for a verdict from the others; skipping does not', async 
   void s
 })
 
-test('others can give their verdict as soon as the card is turned', async () => {
+test('before the answer, the others cannot judge: they see who they are waiting for', () => {
   const g = inChallenge('dare')
+  show(stateFor(notAnswerer(g), g))
+  const name = g.players.find((p) => p.id === g.turn!.answererId)!.name
+  expect(screen.queryByRole('button', { name: /validé|pas convaincu/i })).not.toBeInTheDocument()
+  expect(
+    screen.getByText(new RegExp(`en attente de la réponse de ${name}`, 'i')),
+  ).toBeInTheDocument()
+})
+
+test('once the answer is in, a clear verdict panel asks each other player for their verdict', async () => {
+  const g = withTurn(inChallenge('dare'), { answer: { text: 'Fait !' } })
   const voter = notAnswerer(g)
   const s = show(stateFor(voter, g))
-  await userEvent.click(screen.getByRole('button', { name: /validé/i }))
-  expect(s.act).toHaveBeenCalledWith({ type: 'VOTE', playerId: voter, ok: true })
+  const name = g.players.find((p) => p.id === g.turn!.answererId)!.name
+  const panel = screen.getByRole('region', {
+    name: new RegExp(`ton verdict sur la réponse de ${name}`, 'i'),
+  })
+  await userEvent.click(within(panel).getByRole('button', { name: /pas convaincu/i }))
+  expect(s.act).toHaveBeenCalledWith({ type: 'VOTE', playerId: voter, ok: false })
+})
+
+test('after voting, the panel goes away and the player sees their verdict (they may change it)', () => {
+  const g0 = inChallenge('dare')
+  const voter = notAnswerer(g0)
+  const g = withTurn(g0, { answer: { text: 'Fait !' }, votes: { [voter]: true } })
+  show(stateFor(voter, g))
+  expect(screen.queryByRole('region', { name: /ton verdict sur/i })).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /validé/i })).toHaveAttribute('aria-pressed', 'true')
 })
