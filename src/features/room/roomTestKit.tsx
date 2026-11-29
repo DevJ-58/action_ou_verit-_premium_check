@@ -60,6 +60,8 @@ export function stateFor(
     setLive: vi.fn(),
     setVoice: vi.fn(),
     setBot: vi.fn(),
+    kick: vi.fn(),
+    removed: false,
     actAs: vi.fn(),
     say: vi.fn(),
     leave: vi.fn(),

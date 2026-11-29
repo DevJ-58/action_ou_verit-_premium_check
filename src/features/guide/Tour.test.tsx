@@ -34,7 +34,7 @@ test('shows the first present step and counts only the steps on screen', async (
 test('Suivant skips missing targets; the last button reads Terminer and closes', async () => {
   const onClose = page()
   await userEvent.click(await screen.findByRole('button', { name: 'Suivant' }))
-  expect(screen.getByRole('dialog', { name: 'Second' })).toHaveTextContent('2 / 2')
+  expect(await screen.findByRole('dialog', { name: 'Second' })).toHaveTextContent('2 / 2')
   await userEvent.click(screen.getByRole('button', { name: 'Terminer' }))
   expect(onClose).toHaveBeenCalledOnce()
 })

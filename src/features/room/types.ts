@@ -67,6 +67,8 @@ export type Intent = { id: string; from: string } & (
   | { type: 'voice'; on: boolean }
   /** The host seats Axis at the table, or takes him away (lobby only). */
   | { type: 'bot'; on: boolean }
+  /** The host takes a player out (gone, or not welcome): out of the room and of the game. */
+  | { type: 'kick'; memberId: string }
 )
 
 /** An intent without the id and sender, which the room store fills in. */

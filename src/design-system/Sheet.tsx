@@ -1,6 +1,7 @@
 import { useId, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { useBackLayer } from '@/lib/useBackLayer'
 import { useFocusTrap } from './useFocusTrap'
 
 export interface SheetProps {
@@ -8,14 +9,18 @@ export interface SheetProps {
   onClose(): void
   title: string
   children: ReactNode
+  /** The back button closes it (default). Off when the page already handles back itself. */
+  closeOnBack?: boolean
 }
 
-/** Bottom sheet dialog: modal, focus-trapped, closes on Escape or backdrop tap. */
-export function Sheet({ open, onClose, title, children }: SheetProps) {
+/** Bottom sheet dialog: modal, focus-trapped, closes on Escape, backdrop tap or the back button. */
+export function Sheet({ open, onClose, title, children, closeOnBack = true }: SheetProps) {
   const titleId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
   const reduce = useReducedMotion()
   useFocusTrap(panelRef, open, onClose)
+  // The phone's back button closes the sheet (one step back), not the page under it.
+  useBackLayer(open && closeOnBack, onClose)
 
   return createPortal(
     <AnimatePresence>

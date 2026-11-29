@@ -160,7 +160,12 @@ export function RoomGameView({ state, onLeave }: RoomGameViewProps) {
       <GameDock
         onReact={state.react}
         players={
-          <GamePlayersButton members={room.members} selfId={state.self.id} online={state.online} />
+          <GamePlayersButton
+            members={room.members}
+            selfId={state.self.id}
+            online={state.online}
+            {...(state.role === 'host' ? { onKick: (id: string) => state.kick(id) } : {})}
+          />
         }
         mic={<VoiceButton state={state} />}
         chat={

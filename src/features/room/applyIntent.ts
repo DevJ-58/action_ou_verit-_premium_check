@@ -137,6 +137,10 @@ export function applyIntent(room: RoomState, intent: Intent, rng: Rng): RoomStat
     }
     case 'live':
       return setLive(room, intent.from, intent.on)
+    case 'kick':
+      if (intent.from !== room.hostId || intent.memberId === room.hostId) return null
+      if (!room.members.some((m) => m.id === intent.memberId)) return null
+      return withoutMember(room, intent.memberId, rng)
     case 'bot': {
       if (intent.from !== room.hostId || room.status !== 'lobby') return null
       const seated = room.members.some((m) => m.id === AXIS_ID)

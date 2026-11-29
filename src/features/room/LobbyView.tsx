@@ -38,6 +38,7 @@ export function LobbyView({ state }: { state: RoomStoreState }) {
             {...(state.role === 'host'
               ? {
                   onBot: (on: boolean) => state.setBot(on),
+                  onKick: (id: string) => state.kick(id),
                   canAddBot:
                     !room.members.some((m) => isBot(m.id)) &&
                     room.members.length < roomCapacity(room),

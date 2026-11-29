@@ -1,6 +1,21 @@
 {
   "entries": [
     {
+      "version": "2026-11-29.3",
+      "fr": [
+        "Bouton retour du téléphone : il ferme d’abord la fenêtre ouverte (discussion, joueurs, profil…), puis demande avant de quitter la partie",
+        "L’hôte peut retirer un joueur de la partie (liste des joueurs, ou quand la bouteille tombe sur un absent)",
+        "Le tour d’un joueur qui n’est plus là passe tout seul au bout de 20 secondes",
+        "Les défis n’attendent plus les joueurs déconnectés"
+      ],
+      "en": [
+        "Phone back button: it first closes the open window (chat, players, profile…), then asks before leaving the game",
+        "The host can remove a player from the game (players list, or when the bottle lands on someone gone)",
+        "The turn of a player who is gone passes by itself after 20 seconds",
+        "Dares no longer wait for disconnected players"
+      ]
+    },
+    {
       "version": "2026-11-29.2",
       "fr": [
         "Nouveau logo : la table du jeu, avec ses joueurs et la bouteille",

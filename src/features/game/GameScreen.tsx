@@ -11,6 +11,7 @@ import { AskerPanel } from './AskerPanel'
 import { SPIN_MS } from './Bottle'
 import { ChallengeCard } from './ChallengeCard'
 import { CountdownRing } from './CountdownRing'
+import { LeaveGuard } from '@/features/room/LeaveGuard'
 import { GameHeader } from './GameHeader'
 import { gameStore, useGame } from './gameStore'
 import { useReadDare } from './useReadDare'
@@ -44,19 +45,18 @@ export function GameScreen() {
   if (game.phase === 'finished') return <Navigate to="/partie/recap" replace />
 
   const { turn, players } = game
+  const quit = () => {
+    gameStore.getState().quit()
+    navigate('/', { replace: true })
+  }
   const nameOf = (id: string) => players.find((p) => p.id === id)!.name
   const answererIndex = turn ? players.findIndex((p) => p.id === turn.answererId) : -1
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-      <GameHeader
-        round={game.round}
-        rounds={game.settings.rounds}
-        onQuit={() => {
-          gameStore.getState().quit()
-          navigate('/', { replace: true })
-        }}
-      />
+      <GameHeader round={game.round} rounds={game.settings.rounds} onQuit={quit} />
+      {/* The phone's back button asks first, instead of dropping the game. */}
+      <LeaveGuard onLeave={quit} />
       <main className="flex flex-1 flex-col pt-6">
         {game.phase === 'asking' && turn ? (
           <AskerPanel game={game} turn={turn} dispatch={dispatch} />

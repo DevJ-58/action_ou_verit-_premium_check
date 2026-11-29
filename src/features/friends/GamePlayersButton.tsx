@@ -7,6 +7,7 @@ import type { Member } from '@/features/room/types'
 import { format } from '@/i18n/format'
 import { useT } from '@/i18n/useT'
 import { cn } from '@/lib/cn'
+import { KickButton } from '@/features/room/game/KickButton'
 import { AddFriendButton } from './AddFriendButton'
 import { closeProfile, openProfile } from './profileViewer'
 
@@ -14,10 +15,12 @@ export interface GamePlayersButtonProps {
   members: Member[]
   selfId: string
   online: ReadonlySet<string>
+  /** Host only: takes a player out of the game. */
+  onKick?(memberId: string): void
 }
 
 /** Header button: the players of this game, each with their profile and “+ Ami”. */
-export function GamePlayersButton({ members, selfId, online }: GamePlayersButtonProps) {
+export function GamePlayersButton({ members, selfId, online, onKick }: GamePlayersButtonProps) {
   const t = useT()
   const [open, setOpen] = useState(false)
   return (
@@ -73,6 +76,9 @@ export function GamePlayersButton({ members, selfId, online }: GamePlayersButton
                 </span>
               </button>
               <AddFriendButton person={{ id: m.id, pseudo: m.pseudo, avatarId: m.avatarId }} />
+              {onKick && m.id !== selfId ? (
+                <KickButton name={m.pseudo} onKick={() => onKick(m.id)} />
+              ) : null}
             </li>
           ))}
         </ul>

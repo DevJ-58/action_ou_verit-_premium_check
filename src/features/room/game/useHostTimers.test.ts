@@ -2,7 +2,7 @@ import { renderHook } from '@testing-library/react'
 import { createGame, type GameState } from '@/engine'
 import { makePlayer } from '@/engine/testing'
 import type { RoomStoreState } from '../roomStore'
-import { CHOOSE_SECONDS, useHostTimers } from './useHostTimers'
+import { AWAY_SECONDS, CHOOSE_SECONDS, useHostTimers } from './useHostTimers'
 
 const base = createGame({
   id: 'g',
@@ -119,4 +119,45 @@ test('the host stops the live video at the end of its time', () => {
   vi.advanceTimersByTime(1_000)
   expect(setLive).toHaveBeenCalledWith(false)
   vi.useRealTimers()
+})
+
+const dare = {
+  id: 'd',
+  kind: 'dare' as const,
+  category: 'fun' as const,
+  intensity: 1 as const,
+  modes: ['remote' as const],
+  text: 'Chante',
+}
+
+test('when the bottle picks a player who is gone, their turn is skipped after a short while', () => {
+  const act = vi.fn()
+  const challenge = { ...base, phase: 'challenge' as const, turn: { ...turn, dare } }
+  const away = { ...hostState(challenge, act), online: new Set(['a', 'c']) }
+  renderHook(() => useHostTimers(away))
+  vi.advanceTimersByTime(AWAY_SECONDS * 1000 - 1)
+  expect(act).not.toHaveBeenCalled()
+  vi.advanceTimersByTime(1)
+  expect(act).toHaveBeenCalledWith({ type: 'SKIP' })
+})
+
+test('a player who is here is never skipped for being slow', () => {
+  const act = vi.fn()
+  const challenge = { ...base, phase: 'challenge' as const, turn: { ...turn, dare } }
+  renderHook(() => useHostTimers(hostState(challenge, act)))
+  vi.advanceTimersByTime(10 * 60_000)
+  expect(act).not.toHaveBeenCalled()
+})
+
+test('proposals close as soon as every player still here has proposed', () => {
+  const act = vi.fn()
+  const proposing = {
+    ...base,
+    phase: 'proposing' as const,
+    turn: { ...turn, proposals: [{ playerId: 'a', dare }] },
+  }
+  // c is gone: a's proposal is all we wait for.
+  renderHook(() => useHostTimers({ ...hostState(proposing, act), online: new Set(['a', 'b']) }))
+  vi.advanceTimersByTime(1000)
+  expect(act).toHaveBeenCalledWith({ type: 'CLOSE_PROPOSALS' })
 })

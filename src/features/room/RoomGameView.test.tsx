@@ -255,3 +255,38 @@ test('the emojis stay open to react several times, and “Réagir” puts them a
   await userEvent.click(react)
   expect(screen.queryByRole('toolbar', { name: /réactions/i })).not.toBeInTheDocument()
 })
+
+test('when the bottle picks someone who left, the host is told, and can take them out', async () => {
+  const g = proposing()
+  const answerer = g.turn!.answererId
+  const host = g.players.find((p) => p.id !== answerer)!.id
+  const state = stateFor(host, g)
+  const s = show({
+    ...state,
+    role: 'host',
+    room: { ...state.room!, hostId: host },
+    online: new Set([host]),
+  })
+  const name = g.players.find((p) => p.id === answerer)!.name
+  const notice = screen.getByRole('region', { name: new RegExp(`${name} n’est plus là`, 'i') })
+  await userEvent.click(
+    within(notice).getByRole('button', { name: new RegExp(`retirer ${name}`, 'i') }),
+  )
+  await userEvent.click(screen.getByRole('button', { name: /oui, retirer/i }))
+  expect(s.kick).toHaveBeenCalledWith(answerer)
+})
+
+test('the host can take a player out from the players of the game; others cannot', async () => {
+  const g = proposing()
+  const s = show(stateFor('a', g))
+  await userEvent.click(screen.getByRole('button', { name: /joueurs de la partie/i }))
+  const sheet = await screen.findByRole('dialog', { name: /joueurs de la partie/i })
+  await userEvent.click(within(sheet).getByRole('button', { name: /retirer kofi/i }))
+  await userEvent.click(within(sheet).getByRole('button', { name: /oui, retirer/i }))
+  expect(s.kick).toHaveBeenCalledWith('k')
+  cleanup()
+  show(stateFor('k', g))
+  await userEvent.click(screen.getByRole('button', { name: /joueurs de la partie/i }))
+  const guestSheet = await screen.findByRole('dialog', { name: /joueurs de la partie/i })
+  expect(within(guestSheet).queryByRole('button', { name: /retirer/i })).not.toBeInTheDocument()
+})

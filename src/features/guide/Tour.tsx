@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@/design-system'
 import { useFocusTrap } from '@/design-system/useFocusTrap'
+import { useBackLayer } from '@/lib/useBackLayer'
 import { format } from '@/i18n/format'
 import { useT } from '@/i18n/useT'
 import { findTarget, type TourStep } from './tours'
@@ -110,6 +111,8 @@ export function Tour({ steps, onClose, footer }: TourProps) {
   }, [steps, wanted])
 
   useFocusTrap(bubble, spot !== null, onClose)
+  // The phone's back button closes the guide, not the page.
+  useBackLayer(true, onClose)
 
   if (!spot) return null
   const shown = steps.filter((s, i) => i <= spot.index && findTarget(s.target))

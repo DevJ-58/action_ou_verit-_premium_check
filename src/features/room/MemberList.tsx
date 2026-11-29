@@ -7,6 +7,7 @@ import { openProfile } from '@/features/friends/profileViewer'
 import { format } from '@/i18n/format'
 import { AXIS_AVATAR, isBot } from '@/content/axis'
 import { BotBadge } from '@/features/bot/BotBadge'
+import { KickButton } from './game/KickButton'
 import type { Member } from './types'
 
 export interface MemberListProps {
@@ -18,9 +19,19 @@ export interface MemberListProps {
   onBot?(on: boolean): void
   /** There is a free seat and no Axis yet. */
   canAddBot?: boolean
+  /** Host: takes a player out of the room. */
+  onKick?(memberId: string): void
 }
 
-export function MemberList({ members, hostId, selfId, online, onBot, canAddBot }: MemberListProps) {
+export function MemberList({
+  members,
+  hostId,
+  selfId,
+  online,
+  onBot,
+  canAddBot,
+  onKick,
+}: MemberListProps) {
   const t = useT()
   return (
     <ul className="grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-3">
@@ -74,6 +85,9 @@ export function MemberList({ members, hostId, selfId, online, onBot, canAddBot }
             ) : m.id === selfId ? null : (
               <AddFriendButton person={{ id: m.id, pseudo: m.pseudo, avatarId: m.avatarId }} />
             )}
+            {onKick && !isBot(m.id) && m.id !== selfId ? (
+              <KickButton name={m.pseudo} onKick={() => onKick(m.id)} />
+            ) : null}
           </motion.li>
         ))}
         {onBot && canAddBot ? (

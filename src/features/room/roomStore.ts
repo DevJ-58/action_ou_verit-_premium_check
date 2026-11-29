@@ -51,6 +51,10 @@ export interface RoomStoreState {
   setLive(on: boolean): void
   /** Joins or leaves the live voice (mic). */
   setVoice(on: boolean): void
+  /** This phone was taken out of its room by the host. */
+  removed: boolean
+  /** Host: takes a player out of the room and of the game. */
+  kick(memberId: string): void
   /** Host: seats Axis (the built-in player) at the table, or takes him away. */
   setBot(on: boolean): void
   /** Host: plays a move for a built-in player of the room. */
@@ -93,6 +97,13 @@ export function createRoomStore(deps: {
     function receive(state: RoomState) {
       const current = get().room
       if (current && state.version <= current.version) return
+      // Taken out by the host: stop following the room (quietly: no goodbye to send).
+      const wasIn = current?.members.some((m) => m.id === self.id) ?? false
+      if (wasIn && !state.members.some((m) => m.id === self.id)) {
+        stop(false)
+        set({ removed: true })
+        return
+      }
       if (state.hostId === self.id && current?.hostId !== self.id) hostSince = Date.now()
       set({ room: state, role: roleFor(state), online: onlineIn(state) })
       watchHost()
@@ -270,6 +281,8 @@ export function createRoomStore(deps: {
       setLive: (on) => send({ type: 'live', on }),
       setVoice: (on) => send({ type: 'voice', on }),
       setBot: (on) => send({ type: 'bot', on }),
+      kick: (memberId) => send({ type: 'kick', memberId }),
+      removed: false,
       actAs: (botId, intent) => {
         const { room, role } = get()
         if (!room || role !== 'host' || !isBot(botId)) return

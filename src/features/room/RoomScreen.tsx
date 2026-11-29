@@ -5,7 +5,9 @@ import { useT } from '@/i18n/useT'
 import { activeRoomStore, useActiveRoom } from './activeRoom'
 import { joinActiveRoom } from './joinActiveRoom'
 import { TourButton } from '@/features/guide/TourButton'
+import { LeaveGuard } from './LeaveGuard'
 import { LobbyView } from './LobbyView'
+import { RemovedScreen } from './RemovedScreen'
 import { RoomGameView } from './RoomGameView'
 import type { RoomError } from './types'
 
@@ -30,6 +32,8 @@ export function RoomScreen() {
     navigate('/', { replace: true })
   }
 
+  if (state?.removed) return <RemovedScreen />
+
   if (error) {
     return (
       <Screen back={() => navigate('/')} backLabel={t.common.back}>
@@ -51,19 +55,31 @@ export function RoomScreen() {
   if (!state?.room || state.room.code !== code)
     return <div role="status" aria-busy="true" className="min-h-dvh" />
 
-  return state.room.status === 'lobby' ? (
-    <Screen
-      wide
-      title={t.room.lobbyTitle}
-      back={leave}
-      backLabel={t.room.leave}
-      actions={<TourButton name="lobby" />}
-    >
-      <div className="pt-4">
-        <LobbyView state={state} />
-      </div>
-    </Screen>
-  ) : (
-    <RoomGameView state={state} onLeave={leave} />
+  // One guard for the lobby and the game: the back button asks before leaving the room.
+  const guard = (
+    <LeaveGuard
+      onLeave={leave}
+      {...(state.room.status === 'lobby' ? { hint: t.room.leaveHint } : {})}
+    />
+  )
+  return (
+    <>
+      {guard}
+      {state.room.status === 'lobby' ? (
+        <Screen
+          wide
+          title={t.room.lobbyTitle}
+          back={leave}
+          backLabel={t.room.leave}
+          actions={<TourButton name="lobby" />}
+        >
+          <div className="pt-4">
+            <LobbyView state={state} />
+          </div>
+        </Screen>
+      ) : (
+        <RoomGameView state={state} onLeave={leave} />
+      )}
+    </>
   )
 }
