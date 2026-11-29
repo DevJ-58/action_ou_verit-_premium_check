@@ -519,6 +519,8 @@ export const fr = {
     voteOk: 'Validé',
     voteNo: 'Pas convaincu',
     voteLabel: 'Ton verdict',
+    verdicts: 'Verdicts',
+    verdictsIn: 'Verdict reçu !',
     voteTitle: 'Ton verdict sur la réponse de {name}',
     awaitingAnswer: 'En attente de la réponse de {name}… Tu donneras ton verdict juste après.',
     tally: '{ok} validé · {no} pas convaincu',

@@ -512,6 +512,8 @@ export const en: Dictionary = {
     voteOk: 'Convinced',
     voteNo: 'Not convinced',
     voteLabel: 'Your verdict',
+    verdicts: 'Verdicts',
+    verdictsIn: 'Verdict in!',
     voteTitle: 'Your verdict on {name}’s answer',
     awaitingAnswer: 'Waiting for {name}’s answer… You’ll give your verdict right after.',
     tally: '{ok} convinced · {no} not convinced',

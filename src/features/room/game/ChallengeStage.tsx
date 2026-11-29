@@ -14,6 +14,8 @@ import { LiveViewerView } from '@/features/live/LiveViewerView'
 import { PremiumMark } from '@/features/premium/PremiumMark'
 import { AnswerForm } from './AnswerForm'
 import { VerdictPanel } from './VerdictPanel'
+import { VerdictBoard } from './VerdictBoard'
+import { VerdictsReceived } from './VerdictsReceived'
 import { VoteBar } from './VoteBar'
 
 export interface ChallengeStageProps {
@@ -67,6 +69,11 @@ export function ChallengeStage({ state, game, turn, nameOf, extra }: ChallengeSt
         {live && live.by !== selfId ? (
           <LiveViewerView code={code} selfId={selfId} live={live} name={nameOf(live.by)} />
         ) : null}
+        {/* What just came in goes first: the answer, then the verdicts, above the card. */}
+        {turn.answer ? <AnswerBubble answer={turn.answer} name={answerer} /> : null}
+        {verdicts > 0 ? (
+          <VerdictBoard votes={turn.votes ?? {}} members={state.room?.members ?? []} />
+        ) : null}
         <div data-tour="card" className="flex w-full justify-center">
           <ChallengeCard
             dare={turn.dare}
@@ -77,12 +84,7 @@ export function ChallengeStage({ state, game, turn, nameOf, extra }: ChallengeSt
         </div>
       </div>
       <div className="flex w-full flex-col items-center gap-5 min-[900px]:pt-12">
-        {turn.answer ? <AnswerBubble answer={turn.answer} name={answerer} /> : null}
-        {isAnswerer ? (
-          turn.votes ? (
-            <VoteBar votes={turn.votes} />
-          ) : null
-        ) : !turn.answer ? (
+        {isAnswerer ? null : !turn.answer ? (
           // Nothing to judge yet: the verdict comes once the player has answered.
           <p className="max-w-sm rounded-2xl bg-seat px-4 py-3 text-center text-sm font-semibold text-muted">
             {format(t.roomGame.awaitingAnswer, { name: answerer })}
@@ -130,18 +132,21 @@ export function ChallengeStage({ state, game, turn, nameOf, extra }: ChallengeSt
               }
             />
             {verdicts === 0 ? (
-              <p role="status" className="text-center text-sm font-semibold text-muted">
-                {t.roomGame.awaitingVerdict}
-              </p>
-            ) : null}
-            <Button
-              data-tour="done"
-              size="lg"
-              disabled={verdicts === 0}
-              onClick={() => state.act({ type: 'COMPLETE' })}
-            >
-              {format(t.game.done, { points: `+${pointsFor(kind, 'done')}` })}
-            </Button>
+              <>
+                <p role="status" className="text-center text-sm font-semibold text-muted">
+                  {t.roomGame.awaitingVerdict}
+                </p>
+                <Button data-tour="done" size="lg" disabled>
+                  {format(t.game.done, { points: `+${pointsFor(kind, 'done')}` })}
+                </Button>
+              </>
+            ) : (
+              <VerdictsReceived
+                votes={turn.votes ?? {}}
+                doneLabel={format(t.game.done, { points: `+${pointsFor(kind, 'done')}` })}
+                onDone={() => state.act({ type: 'COMPLETE' })}
+              />
+            )}
             <Button
               variant="ghost"
               className="normal-case tracking-normal"

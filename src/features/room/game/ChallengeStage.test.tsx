@@ -154,3 +154,39 @@ test('after voting, the panel goes away and the player sees their verdict (they 
   expect(screen.queryByRole('region', { name: /ton verdict sur/i })).not.toBeInTheDocument()
   expect(screen.getByRole('button', { name: /validé/i })).toHaveAttribute('aria-pressed', 'true')
 })
+
+test('the answer shows above the card, where everyone sees it at once', () => {
+  const g = withTurn(inChallenge('truth'), { answer: { text: 'Oui, une fois' } })
+  show(stateFor(notAnswerer(g), g))
+  const answer = screen.getByRole('blockquote')
+  const card = screen.getByRole('article')
+  expect(answer.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+})
+
+test('each verdict is shown big, by name, above the card', () => {
+  const g0 = inChallenge('truth')
+  const [first, second] = g0.players.filter((p) => p.id !== g0.turn!.answererId)
+  const g = withTurn(g0, {
+    answer: { text: 'Non' },
+    votes: { [first!.id]: true, [second!.id]: false },
+  })
+  show(stateFor(first!.id, g))
+  const board = screen.getByRole('list', { name: /verdicts/i })
+  expect(within(board).getByText(first!.name).closest('li')).toHaveTextContent(/validé/i)
+  expect(within(board).getByText(second!.name).closest('li')).toHaveTextContent(/pas convaincu/i)
+  expect(
+    board.compareDocumentPosition(screen.getByRole('article')) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy()
+})
+
+test('the answerer gets the verdicts in a panel above the dock, with « C’est fait » right there', async () => {
+  const g0 = inChallenge('dare')
+  const voter = notAnswerer(g0)
+  const g = withTurn(g0, { answer: { text: 'Fait' }, votes: { [voter]: true } })
+  const s = show(stateFor(g0.turn!.answererId, g))
+  const panel = screen.getByRole('region', { name: /verdict reçu/i })
+  expect(panel).toHaveTextContent(/1 validé/i)
+  await userEvent.click(within(panel).getByRole('button', { name: /c’est fait/i }))
+  expect(s.act).toHaveBeenCalledWith({ type: 'COMPLETE' })
+  expect(screen.getAllByRole('button', { name: /c’est fait/i })).toHaveLength(1)
+})
