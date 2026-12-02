@@ -1,3 +1,30 @@
+# Animations de la marque « A sur V »
+
+Deux compositions Remotion :
+
+- **LogoReveal** — révélation du logo, verticale 1080 × 1920, fond blanc, 12 s → `design/action-ou-verite-logo.mp4`
+- **BrandTour** — parcours de la banque d'images (`design/brand`), 1920 × 1080, 35 s, 9 chapitres,
+  bruitages doux → `design/action-ou-verite-identite.mp4`
+
+```bash
+npx remotion render BrandTour out/action-ou-verite-identite.mp4
+```
+
+Les images de `public/brand/` sont une copie de `design/brand/` (à recopier si la banque change).
+
+## Sons doux du parcours (`public/sfx-soft/`)
+
+Choisis pour ne pas fatiguer l'oreille : peu d'énergie entre 2 et 5 kHz (la zone la plus sensible),
+aigus adoucis (passe-bas 7 kHz), attaque adoucie (8 ms), niveau réduit (−5 dB). Tous CC0 :
+
+- `drop-long.wav` — « drop03.wav » par **newagesoup** (CC0 1.0)
+- `drop-short.wav` — « drop06.wav » par **newagesoup** (CC0 1.0)
+- `pop.wav` — « Pop 2 » par **greenvwbeetle** (CC0 1.0)
+- `swish-gentle.wav` — « Swishes_11_gentle.wav » par **videofueralle** (CC0 1.0)
+- `swish-slow.wav` — « Swishes_15_gentle_slower2.wav » par **videofueralle** (CC0 1.0)
+- `swish-soft.wav` — « Swishes_16_soft_slower.wav » par **videofueralle** (CC0 1.0)
+- `wood-knock.wav` — « Wood Knock » par **Mrguff** (CC0 1.0)
+
 # Animation du logo « A sur V »
 
 Vidéo verticale 1080 × 1920, fond blanc, 12 s, avec effets sonores (Remotion).

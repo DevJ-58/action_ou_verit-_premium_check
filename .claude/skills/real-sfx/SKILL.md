@@ -23,6 +23,9 @@ Scripts live next to this file (`.claude/skills/real-sfx/scripts/`), Python 3 + 
    `python3 scripts/search.py "bottle spin" --max-seconds 6`
    Prefer **CC0** (no credit needed). **CC BY** is fine but must be credited. Avoid NC/ND.
    Try several words per sound (e.g. `impact`, `boom`, `thud`); titles can mislead.
+   Results are cached in `~/.cache/real-sfx/`, so fetching them needs no new request.
+   Openverse throttles anonymous bursts (about 20 quick requests): space searches out; if
+   throttled, the message says when it is available again — build the visuals meanwhile.
 2. **Fetch** chosen results into a folder with a credits file:
    `python3 scripts/fetch.py <out-dir> <openverse-id> [<id> …] --names whoosh boom …`
    Writes `<out-dir>/<name>.wav` (48 kHz stereo, peak −1 dBFS) and `<out-dir>/credits.json`.
