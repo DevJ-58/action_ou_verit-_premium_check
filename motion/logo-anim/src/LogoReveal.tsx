@@ -391,9 +391,9 @@ const Sounds: React.FC = () => {
       {at(T.draw + 20, "riser.wav", 0.4, 0.82)}
       {at(T.hit - 6, "whoosh-a.wav", 0.6, 0.07)}
       {at(T.hit - 4, "whoosh-v.wav", 0.6, 0.05)}
-      {at(T.hit, "boom.wav", 0.75, 0.01)}
+      {at(T.hit, "boom.wav", 0.6, 0.01)}
       {at(T.hit + 1, "twinkle.wav", 0.18, 0.18)}
-      {at(T.spin, "bottle-spin.wav", 1, 0.31)}
+      {at(T.spin, "bottle-spin.wav", 0.85, 0.31)}
       {at(T.stop, "ding.wav", 0.45)}
       {at(T.part + 4, "pop.wav", 0.8)}
       {at(T.travel, "swoosh-soft.wav", 0.7, 0.09)}
