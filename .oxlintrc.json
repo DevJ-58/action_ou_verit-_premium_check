@@ -85,6 +85,7 @@
   "ignorePatterns": [
     "dist",
     "coverage",
-    ".superpowers"
+    ".superpowers",
+    "motion"
   ]
 }
