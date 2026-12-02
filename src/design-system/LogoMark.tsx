@@ -1,7 +1,4 @@
-import logoDark from '@/assets/brand/logo-dark.webp'
-import logoLight from '@/assets/brand/logo-light.webp'
-import { useSettings } from '@/features/settings/settingsStore'
-import { cn } from '@/lib/cn'
+import { LOGO_A_BAR, LOGO_A_LEGS, LOGO_V } from './logoPaths'
 
 export interface LogoMarkProps {
   size?: number
@@ -10,18 +7,21 @@ export interface LogoMarkProps {
   className?: string
 }
 
-/** The game's logo: the players around the table and the wax bottle (light on light themes). */
+/** The game's logo: the A of Action (orange) on the V of Vérité (blue), in the theme's tones. */
 export function LogoMark({ size = 40, label, className }: LogoMarkProps) {
-  const light = useSettings((s) => s.theme === 'ivoire')
   return (
-    <img
-      src={light ? logoLight : logoDark}
-      alt={label ?? ''}
+    <svg
       width={size}
       height={size}
-      draggable={false}
-      className={cn('shrink-0 rounded-[24%] object-cover', className)}
-      style={{ width: size, height: size }}
-    />
+      viewBox="0 0 256 256"
+      className={className}
+      role={label ? 'img' : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : 'true'}
+    >
+      <path fill="var(--logo-a)" d={LOGO_A_LEGS} />
+      <path fill="var(--logo-a)" d={LOGO_A_BAR} />
+      <path fill="var(--logo-v)" d={LOGO_V} />
+    </svg>
   )
 }

@@ -2,7 +2,8 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/icons/favicon-64.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/icons/favicon-64.png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0f0e1a" />
@@ -12,63 +13,77 @@
     />
     <title>Action ou Vérité</title>
     <style>
-      /* Preloader: the table of the logo, its bottle spinning, until the app is drawn. */
+      /* Preloader: the logo « A sur V » — the A and the V part, the diamond turns, they close. */
       #splash {
         position: fixed;
         inset: 0;
         z-index: 9999;
         display: grid;
         place-items: center;
-        /* The logo's own background, so the picture blends in. */
-        background: #0f0f1b;
+        background: var(--sp-bg, #0f0e1a);
         transition: opacity 0.35s ease;
       }
       #splash.hide {
         opacity: 0;
         pointer-events: none;
       }
-      #splash .sp-table {
-        position: relative;
-        width: min(70vw, 320px);
-        aspect-ratio: 1;
-        animation: sp-breathe 2.6s ease-in-out infinite;
+      #splash svg {
+        width: min(40vw, 168px);
+        height: auto;
+        overflow: visible;
       }
-      #splash img {
-        position: absolute;
-        display: block;
+      #splash .sp-mark {
+        transform-origin: 128px 128px;
+        animation: sp-turn 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
       }
-      #splash .sp-board {
-        inset: 0;
-        width: 100%;
-        height: 100%;
+      #splash .sp-a {
+        fill: var(--sp-a, #f26a3a);
+        animation: sp-up 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
       }
-      #splash .sp-bottle {
-        inset: 24%;
-        width: 52%;
-        height: 52%;
-        animation: sp-spin 2.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+      #splash .sp-v {
+        fill: var(--sp-v, #6b78f5);
+        animation: sp-down 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
       }
-      @keyframes sp-spin {
-        0% {
+      @keyframes sp-turn {
+        0%,
+        18% {
           transform: rotate(0deg);
         }
-        70%,
+        66%,
         100% {
-          transform: rotate(765deg);
+          transform: rotate(360deg);
         }
       }
-      @keyframes sp-breathe {
+      @keyframes sp-up {
         0%,
         100% {
-          transform: scale(1);
+          transform: translateY(0);
         }
-        50% {
-          transform: scale(1.03);
+        18%,
+        66% {
+          transform: translateY(-18px);
+        }
+        82% {
+          transform: translateY(0);
+        }
+      }
+      @keyframes sp-down {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        18%,
+        66% {
+          transform: translateY(18px);
+        }
+        82% {
+          transform: translateY(0);
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        #splash .sp-table,
-        #splash .sp-bottle {
+        #splash .sp-mark,
+        #splash .sp-a,
+        #splash .sp-v {
           animation: none;
         }
       }
@@ -76,20 +91,32 @@
   </head>
   <body>
     <div id="splash" aria-hidden="true">
-      <div class="sp-table">
-        <img class="sp-board" src="%BASE_URL%brand/table-dark.webp" alt="" />
-        <img class="sp-bottle" src="%BASE_URL%brand/bottle-dark.webp" alt="" />
-      </div>
+      <svg viewBox="0 0 256 256">
+        <g class="sp-mark">
+          <g class="sp-a">
+            <path d="M26 118 L128 16 L230 118 H187.6 L128 58.4 L68.4 118Z" />
+            <path d="M102.4 84 H153.6 L171.6 102 H84.4Z" />
+          </g>
+          <path class="sp-v" d="M26 138 L128 240 L230 138 H187.6 L128 197.6 L68.4 138Z" />
+        </g>
+      </svg>
     </div>
     <script>
-      // Light theme chosen by the player: the light table on a light background.
+      // The player's theme, before the app loads: its background and the logo's two colours.
       try {
+        var themes = {
+          ivoire: ['#f4ecdd', '#c2441a', '#3141c9'],
+          terre: ['#3a1e14', '#f26a3a', '#8b95ff'],
+          kente: ['#0e2219', '#f26a3a', '#6b78f5'],
+          indigo: ['#101734', '#f26a3a', '#8b95ff'],
+        }
         var saved = JSON.parse(localStorage.getItem('av:settings') || 'null')
-        if (saved && saved.state && saved.state.theme === 'ivoire') {
-          var s = document.getElementById('splash')
-          s.style.background = '#fbf8ec'
-          s.querySelector('.sp-board').src = '%BASE_URL%brand/table-light.webp'
-          s.querySelector('.sp-bottle').src = '%BASE_URL%brand/bottle-light.webp'
+        var colors = saved && saved.state && themes[saved.state.theme]
+        if (colors) {
+          var s = document.getElementById('splash').style
+          s.setProperty('--sp-bg', colors[0])
+          s.setProperty('--sp-a', colors[1])
+          s.setProperty('--sp-v', colors[2])
         }
       } catch (e) {}
     </script>

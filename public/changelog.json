@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "version": "2026-12-02.1",
+      "fr": [
+        "Nouveau logo « A sur V » : le A d’Action posé sur le V de Vérité forme un losange wax",
+        "Le logo prend les couleurs de ton thème, et s’anime au démarrage"
+      ],
+      "en": [
+        "New “A over V” logo: the A of Action on the V of Vérité make a wax diamond",
+        "The logo takes your theme’s colours, and comes alive at start"
+      ]
+    },
+    {
       "version": "2026-11-29.3",
       "fr": [
         "Bouton retour du téléphone : il ferme d’abord la fenêtre ouverte (discussion, joueurs, profil…), puis demande avant de quitter la partie",

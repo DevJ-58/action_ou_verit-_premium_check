@@ -22,6 +22,9 @@
 
 :root,
 [data-theme='nuit'] {
+  /* Logo: A of Action, V of Vérité (contrast ≥ 3:1 on this background). */
+  --logo-a: #f26a3a;
+  --logo-v: #6b78f5;
   color-scheme: dark;
   --bg: #0f0e1a;
   --text: #f4ecdd;
@@ -40,6 +43,9 @@
 }
 
 [data-theme='ivoire'] {
+  /* Logo: A of Action, V of Vérité (contrast ≥ 3:1 on this background). */
+  --logo-a: #c2441a;
+  --logo-v: #3141c9;
   color-scheme: light;
   --bg: #f4ecdd;
   --text: #1a1726;
@@ -58,6 +64,9 @@
 }
 
 [data-theme='terre'] {
+  /* Logo: A of Action, V of Vérité (contrast ≥ 3:1 on this background). */
+  --logo-a: #f26a3a;
+  --logo-v: #8b95ff;
   color-scheme: dark;
   --bg: #3a1e14;
   --text: #f7e9d7;
@@ -77,6 +86,9 @@
 
 /* Premium themes. */
 [data-theme='kente'] {
+  /* Logo: A of Action, V of Vérité (contrast ≥ 3:1 on this background). */
+  --logo-a: #f26a3a;
+  --logo-v: #6b78f5;
   color-scheme: dark;
   --bg: #0e2219;
   --text: #f6efd9;
@@ -95,6 +107,9 @@
 }
 
 [data-theme='indigo'] {
+  /* Logo: A of Action, V of Vérité (contrast ≥ 3:1 on this background). */
+  --logo-a: #f26a3a;
+  --logo-v: #8b95ff;
   color-scheme: dark;
   --bg: #101734;
   --text: #eef0fb;
